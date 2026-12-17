@@ -6,8 +6,7 @@ import 'resource_catalog.dart';
 /// Keep only public, credential-free download routes in the disk cache.
 class PublicSearchCache {
   static const _storageKey = 'recent_public_resource_searches';
-  static bool accepts(String url) =>
-      ResourceCatalog.bundled.sources.any((s) => s['url'] == url);
+  static bool accepts(String url) => ResourceCatalog.isBuiltinUrl(url);
   static String _key(String query) =>
       sha256.convert(utf8.encode(query)).toString();
   static Future<void> _writes = Future.value();

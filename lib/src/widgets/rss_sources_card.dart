@@ -117,6 +117,13 @@ class _RssSourcesCardState extends State<RssSourcesCard> {
                     icon: const Icon(Icons.add),
                     label: Text('启用 ${source['name']}'),
                   ),
+                if (settings.recommendedSources.isNotEmpty)
+                  TextButton(
+                    onPressed: _saving
+                        ? null
+                        : () => _save(settings.enableAllRecommendedSources),
+                    child: const Text('启用全部'),
+                  ),
                 TextButton(
                   onPressed: _saving
                       ? null

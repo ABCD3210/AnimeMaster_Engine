@@ -100,25 +100,29 @@ void main() {
   });
 
   group('SettingsProvider RSS sources', () {
-    test('Nyaa is opt-in and removal persists across catalog reads', () async {
+    test('removed built-in source returns to recommendations', () async {
       final settings = SettingsProvider();
       await settings.initialize();
-      final nyaa = settings.recommendedSources.singleWhere(
-        (s) => s['id'] == 'nyaa',
+      final index = settings.rssSources.indexWhere(
+        (s) => s['catalogId'] == 'nyaa',
       );
-      await settings.addRecommendedSource(nyaa);
-      expect(settings.rssSources.last['url'], nyaa['url']);
-      await settings.updateRssSource(2, {
-        ...settings.rssSources.last,
-        'enabled': 'false',
-      });
-      expect(settings.rssSources.last['enabled'], 'false');
-      await settings.removeRssSource(2);
+      expect(index, isNonNegative);
+      final nyaa = settings.rssSources[index];
+      await settings.removeRssSource(index);
       expect(settings.recommendedSources.map((s) => s['id']), contains('nyaa'));
       expect(
         settings.rssSources.where((s) => s['url'] == nyaa['url']),
         isEmpty,
       );
+      await settings.addRecommendedSource(
+        settings.recommendedSources.singleWhere((s) => s['id'] == 'nyaa'),
+      );
+      expect(settings.rssSources.last['url'], nyaa['url']);
+      await settings.updateRssSource(settings.rssSources.length - 1, {
+        ...settings.rssSources.last,
+        'enabled': 'false',
+      });
+      expect(settings.rssSources.last['enabled'], 'false');
     });
     test('RSS sources start with bundled defaults', () async {
       final SettingsProvider provider = SettingsProvider();
@@ -129,6 +133,7 @@ void main() {
     test('addRssSource adds entry', () async {
       final SettingsProvider provider = SettingsProvider();
       await provider.initialize();
+      final before = provider.rssSources.length;
 
       bool didNotify = false;
       provider.addListener(() => didNotify = true);
@@ -136,19 +141,20 @@ void main() {
       await provider.addRssSource('Mikan', 'https://mikanani.me');
 
       expect(didNotify, true);
-      expect(provider.rssSources.length, 3);
+      expect(provider.rssSources.length, before + 1);
       expect(provider.rssSources.last['name'], 'Mikan');
     });
 
     test('removeRssSource removes entry at valid index', () async {
       final SettingsProvider provider = SettingsProvider();
       await provider.initialize();
+      final before = provider.rssSources.length;
       await provider.addRssSource('A', 'https://a.com');
       await provider.addRssSource('B', 'https://b.com');
 
-      await provider.removeRssSource(2);
+      await provider.removeRssSource(before);
 
-      expect(provider.rssSources.length, 3);
+      expect(provider.rssSources.length, before + 1);
       expect(
         provider.rssSources.any(
           (Map<String, String> source) => source['name'] == 'A',
@@ -160,11 +166,12 @@ void main() {
     test('removeRssSource ignores invalid index', () async {
       final SettingsProvider provider = SettingsProvider();
       await provider.initialize();
+      final before = provider.rssSources.length;
       await provider.addRssSource('A', 'https://a.com');
 
       await provider.removeRssSource(99);
 
-      expect(provider.rssSources.length, 3);
+      expect(provider.rssSources.length, before + 1);
     });
   });
 

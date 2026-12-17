@@ -109,12 +109,16 @@ class SettingsProvider with ChangeNotifier {
 
   ResourceCatalog _catalog = ResourceCatalog.bundled;
   int get catalogRevision => _catalog.revision;
+  List<Map<String, String>> get _availableSources => [
+    ..._catalog.sources,
+    ...ResourceCatalog.bundledExtras,
+  ];
   String? _catalogId(Map<String, String> item) =>
       item['catalogId'] ??
-      ResourceCatalog.bundled.sources
+      _availableSources
           .where((s) => s['url'] == item['url'])
           .firstOrNull?['id'];
-  List<Map<String, String>> get recommendedSources => _catalog.sources
+  List<Map<String, String>> get recommendedSources => _availableSources
       .where(
         (s) => !_rssSources.any(
           (r) => _catalogId(r) == s['id'] || r['url'] == s['url'],
@@ -151,6 +155,24 @@ class SettingsProvider with ChangeNotifier {
         'type': 'search',
         'enabled': 'true',
       },
+    ]);
+  }
+
+  /// 一次性启用当前全部推荐源（内置扩展源在旧安装上会以此方式补齐）。
+  Future<void> enableAllRecommendedSources() async {
+    final pending = recommendedSources;
+    if (pending.isEmpty) return;
+    await _saveRssSources([
+      ..._rssSources,
+      for (final source in pending)
+        {
+          'id': rssSourceId({'url': source['url']!}),
+          'catalogId': source['id']!,
+          'name': source['name']!,
+          'url': source['url']!,
+          'type': 'search',
+          'enabled': 'true',
+        },
     ]);
   }
 
@@ -355,14 +377,15 @@ class SettingsProvider with ChangeNotifier {
     final raw = secure ?? prefs.getString('rss_sources');
     if (raw == null) {
       _rssSources = [
-        {
-          'name': '动漫花园 (DMHY)',
-          'url': 'https://share.dmhy.org/topics/rss/rss.xml?keyword={keyword}',
-        },
-        {
-          'name': '蜜柑计划 (Mikan)',
-          'url': 'https://mikanani.me/RSS/Search?searchstr={keyword}',
-        },
+        for (final source in ResourceCatalog.bundledDefaults)
+          {
+            'id': rssSourceId({'url': source['url']!}),
+            'catalogId': source['id']!,
+            'name': source['name']!,
+            'url': source['url']!,
+            'type': 'search',
+            'enabled': 'true',
+          },
       ];
       return;
     }

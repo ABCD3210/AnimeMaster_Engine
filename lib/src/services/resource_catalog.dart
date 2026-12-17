@@ -24,6 +24,128 @@ class ResourceCatalog {
       'url': 'https://nyaa.si/?page=rss&c=1_0&q={keyword}',
     },
   ]);
+
+  /// 本地内置源：不依赖远程签名目录，断网或目录签名更新失败时也可用。
+  /// 全部为按关键词搜索的 RSS 地址，`{keyword}` 会被替换为 URL 编码后的关键词。
+  static const bundledExtras = <Map<String, String>>[
+    {
+      'id': 'mikan_tv',
+      'name': '蜜柑计划 (直连镜像)',
+      'url': 'https://mikanime.tv/RSS/Search?searchstr={keyword}',
+    },
+    {
+      'id': 'mikan_tangbai',
+      'name': '蜜柑计划 (备用镜像)',
+      'url': 'https://mikan.tangbai.cc/RSS/Search?searchstr={keyword}',
+    },
+    {
+      'id': 'acgnx_cc',
+      'name': '末日动漫资源库',
+      'url': 'https://share.acgnx.cc/rss.xml?keyword={keyword}',
+    },
+    {
+      'id': 'acgnx_se',
+      'name': '末日动漫资源库 (备用)',
+      'url': 'https://share.acgnx.se/rss.xml?keyword={keyword}',
+    },
+    {
+      'id': 'acgnx_anime',
+      'name': '末日动漫·动画分类',
+      'url': 'https://share.acgnx.cc/rss-sort-1.xml?keyword={keyword}',
+    },
+    {
+      'id': 'animegarden',
+      'name': 'AnimeGarden 聚合',
+      'url':
+          'https://api.animes.garden/feed.xml?include={keyword}&type=%E5%8A%A8%E7%94%BB',
+    },
+    {
+      'id': 'animegarden_all',
+      'name': 'AnimeGarden 全类型',
+      'url': 'https://api.animes.garden/feed.xml?include={keyword}',
+    },
+    {
+      'id': 'comicat',
+      'name': '漫猫动漫 (Comicat)',
+      'url': 'https://www.comicat.org/rss.xml?keyword={keyword}',
+    },
+    {
+      'id': 'acgrip',
+      'name': 'ACG.RIP',
+      'url': 'https://acg.rip/.xml?term={keyword}',
+    },
+    {
+      'id': 'dmhy_mirror',
+      'name': '动漫花园 (镜像)',
+      'url': 'https://dmhy.anoneko.com/topics/rss/rss.xml?keyword={keyword}',
+    },
+    {
+      'id': 'tokyotosho',
+      'name': 'TokyoTosho',
+      'url': 'https://www.tokyotosho.info/rss.php?filter=0&terms={keyword}',
+    },
+    {
+      'id': 'nyaa_all',
+      'name': 'Nyaa 全部分类',
+      'url': 'https://nyaa.si/?page=rss&c=0_0&q={keyword}',
+    },
+    {
+      'id': 'nyaa_live',
+      'name': 'Nyaa 真人影视',
+      'url': 'https://nyaa.si/?page=rss&c=4_0&q={keyword}',
+    },
+    {
+      'id': 'nyaa_music',
+      'name': 'Nyaa 音乐',
+      'url': 'https://nyaa.si/?page=rss&c=2_0&q={keyword}',
+    },
+    {
+      'id': 'nyaa_lit',
+      'name': 'Nyaa 文档',
+      'url': 'https://nyaa.si/?page=rss&c=3_0&q={keyword}',
+    },
+    {
+      'id': 'nyaa_software',
+      'name': 'Nyaa 软件',
+      'url': 'https://nyaa.si/?page=rss&c=6_0&q={keyword}',
+    },
+    {
+      'id': 'nyaa_trusted',
+      'name': 'Nyaa 动画·可信组',
+      'url': 'https://nyaa.si/?page=rss&c=1_0&f=1&q={keyword}',
+    },
+    {
+      'id': 'nyaa_batch',
+      'name': 'Nyaa 动画·合集',
+      'url': 'https://nyaa.si/?page=rss&c=1_0&f=2&q={keyword}',
+    },
+    {
+      'id': 'nyaa_land',
+      'name': 'Nyaa (国内镜像)',
+      'url': 'https://nyaa.land/?page=rss&c=1_0&q={keyword}',
+    },
+    {
+      'id': 'sukebei',
+      'name': 'Sukebei (18+)',
+      'url': 'https://sukebei.nyaa.si/?page=rss&c=0_0&q={keyword}',
+    },
+    {
+      'id': 'eztv',
+      'name': 'EZTV 美剧',
+      'url': 'https://eztvx.to/ezrss.xml?search={keyword}',
+    },
+    {'id': 'yts', 'name': 'YTS 电影', 'url': 'https://yts.pw/rss?q={keyword}'},
+  ];
+
+  /// 首次启动默认启用的全部内置搜索源（签名目录 + 本地扩展）。
+  static List<Map<String, String>> get bundledDefaults => [
+    ...bundled.sources,
+    ...bundledExtras,
+  ];
+
+  static bool isBuiltinUrl(String url) =>
+      bundled.sources.any((s) => s['url'] == url) ||
+      bundledExtras.any((s) => s['url'] == url);
   static const url =
       'https://raw.githubusercontent.com/CongutSun/AnimeMaster_Engine/main/tools/resource_catalog/signed.json';
   static const _modulus =
