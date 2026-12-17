@@ -21,6 +21,8 @@ class MagnetConfigPage extends StatefulWidget {
   final String initialEpisodeTitle;
   final String excludeHash;
   final bool embedded;
+  final String initialSourceUrl;
+  final bool autoSearch;
   final RssFeedService? feedService;
 
   const MagnetConfigPage({
@@ -32,6 +34,8 @@ class MagnetConfigPage extends StatefulWidget {
     this.initialEpisodeTitle = '',
     this.excludeHash = '',
     this.embedded = false,
+    this.initialSourceUrl = '',
+    this.autoSearch = false,
     this.feedService,
   });
 
@@ -66,7 +70,10 @@ class _MagnetConfigPageState extends State<MagnetConfigPage> {
     if (widget.initialEpisodeNumber > 0) {
       episodeController.text = widget.initialEpisodeNumber.toString();
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _loadSources());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadSources();
+      if (widget.autoSearch) _startSearch();
+    });
   }
 
   @override
@@ -86,9 +93,12 @@ class _MagnetConfigPageState extends State<MagnetConfigPage> {
       listen: false,
     );
     setState(() {
-      selectedSources = provider.rssSources
+      final enabled = provider.rssSources
           .where((s) => s['enabled'] != 'false')
           .toList();
+      selectedSources = widget.initialSourceUrl.isEmpty
+          ? enabled
+          : enabled.where((s) => s['url'] == widget.initialSourceUrl).toList();
     });
   }
 
