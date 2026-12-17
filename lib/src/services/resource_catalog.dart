@@ -135,6 +135,36 @@ class ResourceCatalog {
       'url': 'https://eztvx.to/ezrss.xml?search={keyword}',
     },
     {'id': 'yts', 'name': 'YTS 电影', 'url': 'https://yts.pw/rss?q={keyword}'},
+    {
+      'id': 'nyaa_en',
+      'name': 'Nyaa 动画·英文字幕',
+      'url': 'https://nyaa.si/?page=rss&c=1_1&q={keyword}',
+    },
+    {
+      'id': 'nyaa_zh',
+      'name': 'Nyaa 动画·非英文字幕',
+      'url': 'https://nyaa.si/?page=rss&c=1_2&q={keyword}',
+    },
+    {
+      'id': 'nyaa_raw',
+      'name': 'Nyaa 动画·生肉',
+      'url': 'https://nyaa.si/?page=rss&c=1_3&q={keyword}',
+    },
+    {
+      'id': 'nyaa_land_all',
+      'name': 'Nyaa (国内镜像·全部)',
+      'url': 'https://nyaa.land/?page=rss&c=0_0&q={keyword}',
+    },
+    {
+      'id': 'tpb',
+      'name': 'The Pirate Bay',
+      'url': 'https://apibay.org/q.php?q={keyword}',
+    },
+    {
+      'id': 'torrents_csv',
+      'name': 'Torrents-CSV 全网索引',
+      'url': 'https://torrents-csv.com/service/search?q={keyword}&size=100',
+    },
   ];
 
   /// 首次启动默认启用的全部内置搜索源（签名目录 + 本地扩展）。

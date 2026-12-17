@@ -29,18 +29,18 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358"
       - run: flutter pub get
-      - name: Generate custom release keystore
+      - name: Restore fixed release keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
           cd example/android
-          keytool -genkeypair -v -keystore app/release.jks \
-            -storepass animemaster2026 -keypass animemaster2026 \
-            -alias animemaster -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=AnimeMaster, OU=Custom, O=Local, L=Local, ST=Local, C=CN"
+          mkdir -p keystore
+          printf '%s' "$KEYSTORE_B64" | base64 -d > keystore/animemaster-custom-release.jks
           cat > key.properties <<EOF
           storePassword=animemaster2026
           keyPassword=animemaster2026
           keyAlias=animemaster
-          storeFile=app/release.jks
+          storeFile=keystore/animemaster-custom-release.jks
           EOF
       - name: Build release APK
         run: |

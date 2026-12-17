@@ -187,7 +187,10 @@ class MagnetApi {
       Uri.encodeComponent(keyword),
     );
     final RssFeedSnapshot feed;
-    if (publicSearch && feedService == null) {
+    final requestHost = Uri.tryParse(requestUrl)?.host.toLowerCase() ?? '';
+    if (requestHost == 'apibay.org' || requestHost == 'torrents-csv.com') {
+      feed = await _fetchJsonFeed(requestHost, requestUrl);
+    } else if (publicSearch && feedService == null) {
       final urls = _buildCandidateFeedUrls(requestUrl);
       bool direct(String url) => const {
         'mikanani.me',
@@ -235,6 +238,68 @@ class MagnetApi {
           },
         )
         .toList();
+  }
+
+  static Future<RssFeedSnapshot> _fetchJsonFeed(String host, String url) async {
+    final response = await _dio.get<String>(
+      url,
+      options: Options(
+        responseType: ResponseType.plain,
+        receiveTimeout: const Duration(seconds: 20),
+      ),
+    );
+    final dynamic data = jsonDecode(response.data ?? '');
+    final items = <RssResource>[];
+    void add(String id, String name, String hash, int added) {
+      if (name.isEmpty ||
+          hash == '0' * 40 ||
+          !RegExp(r'^[0-9a-f]{40}$').hasMatch(hash)) {
+        return;
+      }
+      items.add(
+        RssResource(
+          id: id,
+          title: name,
+          magnet: 'magnet:?xt=urn:btih:$hash&dn=${Uri.encodeComponent(name)}',
+          publishedAt: added > 0
+              ? DateTime.fromMillisecondsSinceEpoch(added * 1000, isUtc: true)
+              : null,
+        ),
+      );
+    }
+
+    if (host == 'apibay.org' && data is List) {
+      for (final raw in data) {
+        if (raw is! Map) continue;
+        final map = Map<String, dynamic>.from(raw);
+        if (map['id']?.toString() == '0') continue;
+        add(
+          'apibay:${map['id'] ?? map['info_hash']}',
+          map['name']?.toString() ?? '',
+          (map['info_hash']?.toString() ?? '').toLowerCase(),
+          int.tryParse(map['added']?.toString() ?? '') ?? 0,
+        );
+      }
+    } else if (host == 'torrents-csv.com' && data is Map) {
+      final list = data['torrents'];
+      if (list is List) {
+        for (final raw in list) {
+          if (raw is! Map) continue;
+          final map = Map<String, dynamic>.from(raw);
+          add(
+            'torrentscsv:${map['infohash']}',
+            map['name']?.toString() ?? '',
+            (map['infohash']?.toString() ?? '').toLowerCase(),
+            int.tryParse(map['created_unix']?.toString() ?? '') ?? 0,
+          );
+        }
+      }
+    }
+    return RssFeedSnapshot(
+      title: host,
+      items: items,
+      fetchedAt: DateTime.now(),
+    );
   }
 
   static bool _coversEpisode(String title, int n) {
