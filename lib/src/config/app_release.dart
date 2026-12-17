@@ -1,6 +1,6 @@
 abstract final class AppRelease {
   static const String version = '2.5.5';
-  static const int build = 4062;
+  static const int build = 4063;
   static const history = <String, List<String>>{
     '2.5.5': [
       '修复退出或切换 Bangumi 账号后旧登录状态可能恢复的问题。收藏页更新观看进度时保留已加载的条目和滚动位置。',

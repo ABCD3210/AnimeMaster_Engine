@@ -215,6 +215,11 @@ class ResourceCatalog {
       'name': 'Nyaa 音频·有损',
       'url': 'https://nyaa.si/?page=rss&c=2_2&q={keyword}',
     },
+    {
+      'id': 'fitgirl',
+      'name': 'FitGirl Repacks',
+      'url': 'https://fitgirl-repacks.site/?s={keyword}&feed=rss2',
+    },
   ];
 
   /// 首次启动默认启用的全部内置搜索源（签名目录 + 本地扩展）。
@@ -358,10 +363,20 @@ class ResourceCatalog {
       'name': 'Nyaa 音频·有损',
       'url': 'https://nyaa.si/?page=rss&c=2_2',
     },
+    {
+      'id': 'sub_fitgirl',
+      'name': 'FitGirl Repacks',
+      'url': 'https://fitgirl-repacks.site/feed/',
+    },
+    {
+      'id': 'sub_linuxtracker',
+      'name': 'LinuxTracker',
+      'url': 'https://linuxtracker.org/rss.php',
+    },
   ];
 
   /// 内置源合并版本：每次新增内置源时递增，触发旧安装的一次性补齐。
-  static const int localRevision = 3;
+  static const int localRevision = 4;
 
   static bool isBuiltinUrl(String url) =>
       bundled.sources.any((s) => s['url'] == url) ||

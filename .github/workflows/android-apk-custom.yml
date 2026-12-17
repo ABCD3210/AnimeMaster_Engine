@@ -49,7 +49,7 @@ jobs:
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
-          name: animemaster-apk-2.5.5-4062
+          name: animemaster-apk-2.5.5-4063
           path: |
             example/build/app/outputs/flutter-apk/*.apk
             !example/build/app/outputs/flutter-apk/*.apk.sha1
@@ -62,10 +62,10 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: custom-2.5.5-4062
-          name: AnimeMaster 2.5.5+4062 (内置磁力源)
+          tag_name: custom-2.5.5-4063
+          name: AnimeMaster 2.5.5+4063 (内置磁力源)
           body: |
-            - 内置 41 个磁力搜索源 + 29 个订阅更新源：新增 TPB 电子书/漫画/杂志/有声书与 Nyaa 文学/音频分类
+            - 内置 42 个磁力搜索源 + 31 个订阅更新源：新增 FitGirl、LinuxTracker、TPB 电子书/漫画/杂志/有声书与 Nyaa 文学/音频分类
             - 旧安装升级时按原顺序自动补齐
             - 内置 GitHub 镜像并自动回退（gh-proxy / jsDelivr / ghproxy / ghfast）
             - 从本版本起固定 release 签名，后续版本可覆盖安装
