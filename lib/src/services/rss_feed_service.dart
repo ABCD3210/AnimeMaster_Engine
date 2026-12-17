@@ -89,7 +89,10 @@ class RssFeedService {
         }
         bytes.add(chunk);
       }
-      final feed = parse(utf8.decode(bytes.takeBytes()), Uri.parse(url));
+      final text = utf8.decode(bytes.takeBytes());
+      final feed = isMagnetJsonFeed(url)
+          ? parseJsonFeed(text, Uri.parse(url))
+          : parse(text, Uri.parse(url));
       _validators[url] = {
         if (response.headers.value('etag') case final String etag)
           'If-None-Match': etag,
@@ -260,6 +263,67 @@ class RssFeedService {
     return RssFeedSnapshot(
       title: childText(channel, ['title']),
       items: items.values.toList(),
+      fetchedAt: DateTime.now(),
+    );
+  }
+
+  /// 公开磁力索引站的 JSON 接口（TPB apibay、Torrents-CSV）与 RSS 等价。
+  static bool isMagnetJsonFeed(String url) {
+    final host = Uri.tryParse(url)?.host.toLowerCase() ?? '';
+    return host == 'apibay.org' || host == 'torrents-csv.com';
+  }
+
+  static RssFeedSnapshot parseJsonFeed(String text, Uri base) {
+    final dynamic data = jsonDecode(text);
+    final items = <RssResource>[];
+    void add(String id, String name, String hash, int added) {
+      if (name.isEmpty ||
+          hash == '0' * 40 ||
+          !RegExp(r'^[0-9a-f]{40}$').hasMatch(hash)) {
+        return;
+      }
+      items.add(
+        RssResource(
+          id: id,
+          title: name,
+          magnet: 'magnet:?xt=urn:btih:$hash&dn=${Uri.encodeComponent(name)}',
+          publishedAt: added > 0
+              ? DateTime.fromMillisecondsSinceEpoch(added * 1000, isUtc: true)
+              : null,
+        ),
+      );
+    }
+
+    if (base.host.toLowerCase() == 'apibay.org' && data is List) {
+      for (final raw in data) {
+        if (raw is! Map) continue;
+        final map = Map<String, dynamic>.from(raw);
+        if (map['id']?.toString() == '0') continue;
+        add(
+          'apibay:${map['id'] ?? map['info_hash']}',
+          map['name']?.toString() ?? '',
+          (map['info_hash']?.toString() ?? '').toLowerCase(),
+          int.tryParse(map['added']?.toString() ?? '') ?? 0,
+        );
+      }
+    } else if (base.host.toLowerCase() == 'torrents-csv.com' && data is Map) {
+      final list = data['torrents'];
+      if (list is List) {
+        for (final raw in list) {
+          if (raw is! Map) continue;
+          final map = Map<String, dynamic>.from(raw);
+          add(
+            'torrentscsv:${map['infohash']}',
+            map['name']?.toString() ?? '',
+            (map['infohash']?.toString() ?? '').toLowerCase(),
+            int.tryParse(map['created_unix']?.toString() ?? '') ?? 0,
+          );
+        }
+      }
+    }
+    return RssFeedSnapshot(
+      title: base.host,
+      items: items,
       fetchedAt: DateTime.now(),
     );
   }

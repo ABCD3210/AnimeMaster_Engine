@@ -165,6 +165,56 @@ class ResourceCatalog {
       'name': 'Torrents-CSV 全网索引',
       'url': 'https://torrents-csv.com/service/search?q={keyword}&size=100',
     },
+    {
+      'id': 'tpb_ebooks',
+      'name': 'TPB 电子书',
+      'url': 'https://apibay.org/q.php?q={keyword}&cat=601',
+    },
+    {
+      'id': 'tpb_comics',
+      'name': 'TPB 漫画',
+      'url': 'https://apibay.org/q.php?q={keyword}&cat=602',
+    },
+    {
+      'id': 'tpb_magazines',
+      'name': 'TPB 杂志',
+      'url': 'https://apibay.org/q.php?q={keyword}&cat=603',
+    },
+    {
+      'id': 'tpb_audiobooks',
+      'name': 'TPB 有声书',
+      'url': 'https://apibay.org/q.php?q={keyword}&cat=102',
+    },
+    {
+      'id': 'nyaa_books',
+      'name': 'Nyaa 文学·全部',
+      'url': 'https://nyaa.si/?page=rss&c=3_0&q={keyword}',
+    },
+    {
+      'id': 'nyaa_books_en',
+      'name': 'Nyaa 文学·英译',
+      'url': 'https://nyaa.si/?page=rss&c=3_1&q={keyword}',
+    },
+    {
+      'id': 'nyaa_books_non_en',
+      'name': 'Nyaa 文学·非英译',
+      'url': 'https://nyaa.si/?page=rss&c=3_2&q={keyword}',
+    },
+    {
+      'id': 'nyaa_books_raw',
+      'name': 'Nyaa 文学·生肉',
+      'url': 'https://nyaa.si/?page=rss&c=3_3&q={keyword}',
+    },
+    {
+      'id': 'nyaa_audio_lossless',
+      'name': 'Nyaa 音频·无损',
+      'url': 'https://nyaa.si/?page=rss&c=2_1&q={keyword}',
+    },
+    {
+      'id': 'nyaa_audio_lossy',
+      'name': 'Nyaa 音频·有损',
+      'url': 'https://nyaa.si/?page=rss&c=2_2&q={keyword}',
+    },
   ];
 
   /// 首次启动默认启用的全部内置搜索源（签名目录 + 本地扩展）。
@@ -258,10 +308,60 @@ class ResourceCatalog {
     },
     {'id': 'sub_eztv', 'name': 'EZTV 美剧', 'url': 'https://eztvx.to/ezrss.xml'},
     {'id': 'sub_yts', 'name': 'YTS 电影', 'url': 'https://yts.pw/rss'},
+    {
+      'id': 'sub_tpb_ebooks',
+      'name': 'TPB 电子书',
+      'url': 'https://apibay.org/q.php?q=*&cat=601',
+    },
+    {
+      'id': 'sub_tpb_comics',
+      'name': 'TPB 漫画',
+      'url': 'https://apibay.org/q.php?q=*&cat=602',
+    },
+    {
+      'id': 'sub_tpb_magazines',
+      'name': 'TPB 杂志',
+      'url': 'https://apibay.org/q.php?q=*&cat=603',
+    },
+    {
+      'id': 'sub_tpb_audiobooks',
+      'name': 'TPB 有声书',
+      'url': 'https://apibay.org/q.php?q=*&cat=102',
+    },
+    {
+      'id': 'sub_nyaa_books',
+      'name': 'Nyaa 文学·全部',
+      'url': 'https://nyaa.si/?page=rss&c=3_0',
+    },
+    {
+      'id': 'sub_nyaa_books_en',
+      'name': 'Nyaa 文学·英译',
+      'url': 'https://nyaa.si/?page=rss&c=3_1',
+    },
+    {
+      'id': 'sub_nyaa_books_non_en',
+      'name': 'Nyaa 文学·非英译',
+      'url': 'https://nyaa.si/?page=rss&c=3_2',
+    },
+    {
+      'id': 'sub_nyaa_books_raw',
+      'name': 'Nyaa 文学·生肉',
+      'url': 'https://nyaa.si/?page=rss&c=3_3',
+    },
+    {
+      'id': 'sub_nyaa_audio_lossless',
+      'name': 'Nyaa 音频·无损',
+      'url': 'https://nyaa.si/?page=rss&c=2_1',
+    },
+    {
+      'id': 'sub_nyaa_audio_lossy',
+      'name': 'Nyaa 音频·有损',
+      'url': 'https://nyaa.si/?page=rss&c=2_2',
+    },
   ];
 
   /// 内置源合并版本：每次新增内置源时递增，触发旧安装的一次性补齐。
-  static const int localRevision = 2;
+  static const int localRevision = 3;
 
   static bool isBuiltinUrl(String url) =>
       bundled.sources.any((s) => s['url'] == url) ||
