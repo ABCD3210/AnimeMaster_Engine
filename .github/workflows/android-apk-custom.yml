@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-android-release:
     name: Build signed release APKs
@@ -56,3 +59,16 @@ jobs:
           cd example/build/app/outputs/flutter-apk
           sha256sum *.apk | tee apk-sha256.txt
           cat apk-sha256.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: custom-2.5.5-4060
+          name: AnimeMaster 2.5.5+4060 (内置磁力源)
+          body: |
+            - 内置 25 个磁力 RSS 搜索源，首次安装默认全部启用
+            - 内置 GitHub 镜像并自动回退（gh-proxy / jsDelivr / ghproxy / ghfast）
+            - 自定义签名，安装前请先卸载旧版
+          files: |
+            example/build/app/outputs/flutter-apk/app-release.apk
+            example/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          fail_on_unmatched_files: true

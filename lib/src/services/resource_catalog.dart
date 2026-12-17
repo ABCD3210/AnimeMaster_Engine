@@ -148,6 +148,16 @@ class ResourceCatalog {
       bundledExtras.any((s) => s['url'] == url);
   static const url =
       'https://raw.githubusercontent.com/CongutSun/AnimeMaster_Engine/main/tools/resource_catalog/signed.json';
+
+  /// 内置 GitHub 镜像，按顺序尝试；任一镜像失效时自动切换下一个。
+  static const mirrorUrls = <String>[
+    'https://gh-proxy.com/https://raw.githubusercontent.com/CongutSun/AnimeMaster_Engine/main/tools/resource_catalog/signed.json',
+    'https://cdn.jsdelivr.net/gh/CongutSun/AnimeMaster_Engine@main/tools/resource_catalog/signed.json',
+    'https://fastly.jsdelivr.net/gh/CongutSun/AnimeMaster_Engine@main/tools/resource_catalog/signed.json',
+    'https://gcore.jsdelivr.net/gh/CongutSun/AnimeMaster_Engine@main/tools/resource_catalog/signed.json',
+    'https://ghproxy.net/https://raw.githubusercontent.com/CongutSun/AnimeMaster_Engine/main/tools/resource_catalog/signed.json',
+    'https://ghfast.top/https://raw.githubusercontent.com/CongutSun/AnimeMaster_Engine/main/tools/resource_catalog/signed.json',
+  ];
   static const _modulus =
       'c1f5053063658b0dff101cebe089bf02cadd611a1a3ef4eafb814dd9c354de527723bd6de559e75ca56affef7831ddfe91fa39484377118976056c28408145b0a7310f30432e9d178af99ed96ec6ea0a0caee8fbea23894a6f7ea61e01f5360b8d55277d3fd3dfac575c40cb3124d756057377b2891eaff5083cbbb6d95cffaa11a0ee015ed445e38b2fda58bd3b21160f9490eb7d550e4a6d6b338ebbcb3fcc71281a994926a7d49a126e6502a747bdc63b44056ee7dc98095f5fe96f7a0a645ac57137096d6ccb05869a22151a20e7e361f9d2ceec55cdbb9d1822881fbf1f3cd7c30fafc220da483947d013e88d5ccdce5e996987bab12127ca8e2c349e95';
 
@@ -191,30 +201,38 @@ class ResourceCatalog {
   }
 
   static Future<String> fetch() async {
-    final dio = Dio(
-      BaseOptions(
-        connectTimeout: const Duration(seconds: 6),
-        receiveTimeout: const Duration(seconds: 8),
-      ),
-    );
-    try {
-      final response = await dio.get<ResponseBody>(
-        url,
-        options: Options(
-          responseType: ResponseType.stream,
-          followRedirects: false,
+    Object? lastError;
+    for (final candidate in [...mirrorUrls, url]) {
+      final dio = Dio(
+        BaseOptions(
+          connectTimeout: const Duration(seconds: 4),
+          receiveTimeout: const Duration(seconds: 6),
         ),
       );
-      final bytes = <int>[];
-      await for (final chunk in response.data!.stream) {
-        if (bytes.length + chunk.length > 64000) {
-          throw const FormatException('目录过大');
+      try {
+        final response = await dio.get<ResponseBody>(
+          candidate,
+          options: Options(
+            responseType: ResponseType.stream,
+            followRedirects: false,
+          ),
+        );
+        final bytes = <int>[];
+        await for (final chunk in response.data!.stream) {
+          if (bytes.length + chunk.length > 64000) {
+            throw const FormatException('目录过大');
+          }
+          bytes.addAll(chunk);
         }
-        bytes.addAll(chunk);
+        final envelope = utf8.decode(bytes);
+        verify(envelope);
+        return envelope;
+      } catch (error) {
+        lastError = error;
+      } finally {
+        dio.close(force: true);
       }
-      return utf8.decode(bytes);
-    } finally {
-      dio.close(force: true);
     }
+    throw lastError ?? const FormatException('来源目录暂不可用');
   }
 }
