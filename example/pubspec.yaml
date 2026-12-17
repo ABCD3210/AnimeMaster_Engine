@@ -1,7 +1,7 @@
 name: animemaster_example
 description: "AnimeMaster Android application."
 publish_to: 'none'
-version: 2.5.5+4064
+version: 2.5.5+4065
 
 environment:
   sdk: ^3.11.4

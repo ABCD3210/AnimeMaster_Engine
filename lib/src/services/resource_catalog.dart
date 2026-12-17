@@ -220,6 +220,16 @@ class ResourceCatalog {
       'name': 'FitGirl Repacks',
       'url': 'https://fitgirl-repacks.site/?s={keyword}&feed=rss2',
     },
+    {
+      'id': 'cilimao',
+      'name': '磁力猫/磁力狗 搜索',
+      'url': 'https://aries.blcilixingtz.com/api/v1/search?keyword={keyword}',
+    },
+    {
+      'id': 'cilimao2',
+      'name': '磁力猫/磁力狗 搜索 (备用)',
+      'url': 'https://pink.blcilixingtz.com/api/v1/search?keyword={keyword}',
+    },
   ];
 
   /// 首次启动默认启用的全部内置搜索源（签名目录 + 本地扩展）。
@@ -376,7 +386,7 @@ class ResourceCatalog {
   ];
 
   /// 内置源合并版本：每次新增内置源时递增，触发旧安装的一次性补齐。
-  static const int localRevision = 4;
+  static const int localRevision = 5;
 
   static bool isBuiltinUrl(String url) =>
       bundled.sources.any((s) => s['url'] == url) ||

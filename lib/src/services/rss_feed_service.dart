@@ -56,20 +56,40 @@ class RssFeedService {
     final cancel = CancelToken();
     final deadline = Timer(const Duration(seconds: 25), () => cancel.cancel());
     try {
-      final response = await _dio.get<ResponseBody>(
-        url,
-        cancelToken: cancel,
-        options: Options(
-          responseType: ResponseType.stream,
-          followRedirects: false,
-          validateStatus: (code) => code == 200 || code == 304,
-          headers: {
-            'Accept':
-                'application/rss+xml,application/atom+xml,application/xml,text/xml',
-            ...?_validators[url],
-          },
-        ),
-      );
+      final response = isV1SearchFeed(url)
+          ? await _dio.post<ResponseBody>(
+              Uri.parse(url).replace(query: '').toString(),
+              data: {
+                'page': 1,
+                'keyword': Uri.parse(url).queryParameters['keyword'] ?? '',
+                'order_by': '_score',
+                'in_app': true,
+              },
+              cancelToken: cancel,
+              options: Options(
+                responseType: ResponseType.stream,
+                followRedirects: false,
+                validateStatus: (code) => code == 200,
+                headers: {
+                  'Accept': 'application/json',
+                  'Content-Type': 'application/json',
+                },
+              ),
+            )
+          : await _dio.get<ResponseBody>(
+              url,
+              cancelToken: cancel,
+              options: Options(
+                responseType: ResponseType.stream,
+                followRedirects: false,
+                validateStatus: (code) => code == 200 || code == 304,
+                headers: {
+                  'Accept':
+                      'application/rss+xml,application/atom+xml,application/xml,text/xml',
+                  ...?_validators[url],
+                },
+              ),
+            );
       if (response.statusCode == 304 && _cache[url] != null) {
         await response.data?.stream.drain<void>();
         final old = _cache[url]!;
@@ -90,7 +110,9 @@ class RssFeedService {
         bytes.add(chunk);
       }
       final text = utf8.decode(bytes.takeBytes());
-      final feed = isMagnetJsonFeed(url)
+      final feed = isV1SearchFeed(url)
+          ? parseV1Search(text)
+          : isMagnetJsonFeed(url)
           ? parseJsonFeed(text, Uri.parse(url))
           : parse(text, Uri.parse(url));
       _validators[url] = {
@@ -271,6 +293,46 @@ class RssFeedService {
   static bool isMagnetJsonFeed(String url) {
     final host = Uri.tryParse(url)?.host.toLowerCase() ?? '';
     return host == 'apibay.org' || host == 'torrents-csv.com';
+  }
+
+  static bool isV1SearchFeed(String url) {
+    final uri = Uri.tryParse(url);
+    return uri != null &&
+        uri.host.toLowerCase().endsWith('.blcilixingtz.com') &&
+        uri.path == '/api/v1/search';
+  }
+
+  static RssFeedSnapshot parseV1Search(String text) {
+    final dynamic data = jsonDecode(text);
+    final items = <RssResource>[];
+    final payload = data is Map ? data['data'] : null;
+    final list = payload is Map ? payload['list'] : null;
+    if (list is List) {
+      for (final raw in list) {
+        if (raw is! Map) continue;
+        final map = Map<String, dynamic>.from(raw);
+        final hash = (map['hash']?.toString() ?? '').toLowerCase();
+        final name = map['name']?.toString() ?? '';
+        if (name.isEmpty || !RegExp(r'^[0-9a-f]{40}$').hasMatch(hash)) {
+          continue;
+        }
+        items.add(
+          RssResource(
+            id: 'v1:$hash',
+            title: name,
+            magnet: 'magnet:?xt=urn:btih:$hash&dn=${Uri.encodeComponent(name)}',
+            publishedAt: DateTime.tryParse(
+              map['created_at']?.toString() ?? '',
+            )?.toUtc(),
+          ),
+        );
+      }
+    }
+    return RssFeedSnapshot(
+      title: '磁力搜索',
+      items: items,
+      fetchedAt: DateTime.now(),
+    );
   }
 
   static RssFeedSnapshot parseJsonFeed(String text, Uri base) {
