@@ -49,7 +49,7 @@ jobs:
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
-          name: animemaster-apk-2.5.5-4060
+          name: animemaster-apk-2.5.5-4061
           path: |
             example/build/app/outputs/flutter-apk/*.apk
             !example/build/app/outputs/flutter-apk/*.apk.sha1
@@ -62,12 +62,13 @@ jobs:
       - name: Publish APK release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: custom-2.5.5-4060
-          name: AnimeMaster 2.5.5+4060 (内置磁力源)
+          tag_name: custom-2.5.5-4061
+          name: AnimeMaster 2.5.5+4061 (内置磁力源)
           body: |
-            - 内置 25 个磁力 RSS 搜索源，首次安装默认全部启用
+            - 内置 31 个磁力 RSS 搜索源：新增 TPB、Torrents-CSV、Nyaa 多分类
+            - 内置 19 个订阅更新源，旧安装升级时按原顺序补齐
             - 内置 GitHub 镜像并自动回退（gh-proxy / jsDelivr / ghproxy / ghfast）
-            - 自定义签名，安装前请先卸载旧版
+            - 从本版本起固定 release 签名，后续版本可覆盖安装
           files: |
             example/build/app/outputs/flutter-apk/app-release.apk
             example/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk

@@ -173,6 +173,96 @@ class ResourceCatalog {
     ...bundledExtras,
   ];
 
+  /// 内置订阅更新源：没有关键词的固定 RSS，用于“收藏 → 订阅更新”自动追新。
+  static const bundledSubscriptions = <Map<String, String>>[
+    {
+      'id': 'sub_dmhy',
+      'name': '动漫花园 (DMHY)',
+      'url': 'https://share.dmhy.org/topics/rss/rss.xml',
+    },
+    {
+      'id': 'sub_mikan',
+      'name': '蜜柑计划 (Mikan)',
+      'url': 'https://mikanime.tv/RSS/Classic',
+    },
+    {
+      'id': 'sub_mikan_tangbai',
+      'name': '蜜柑计划 (备用镜像)',
+      'url': 'https://mikan.tangbai.cc/RSS/Classic',
+    },
+    {
+      'id': 'sub_acgnx',
+      'name': '末日动漫资源库',
+      'url': 'https://share.acgnx.cc/rss.xml',
+    },
+    {
+      'id': 'sub_animegarden',
+      'name': 'AnimeGarden 聚合',
+      'url': 'https://api.animes.garden/feed.xml',
+    },
+    {
+      'id': 'sub_comicat',
+      'name': '漫猫动漫 (Comicat)',
+      'url': 'https://www.comicat.org/rss.xml',
+    },
+    {'id': 'sub_acgrip', 'name': 'ACG.RIP', 'url': 'https://acg.rip/.xml'},
+    {
+      'id': 'sub_dmhy_mirror',
+      'name': '动漫花园 (镜像)',
+      'url': 'https://dmhy.anoneko.com/topics/rss/rss.xml',
+    },
+    {
+      'id': 'sub_tokyotosho',
+      'name': 'TokyoTosho',
+      'url': 'https://www.tokyotosho.info/rss.php',
+    },
+    {
+      'id': 'sub_nyaa_anime',
+      'name': 'Nyaa 动画',
+      'url': 'https://nyaa.si/?page=rss&c=1_0',
+    },
+    {
+      'id': 'sub_nyaa_all',
+      'name': 'Nyaa 全部分类',
+      'url': 'https://nyaa.si/?page=rss&c=0_0',
+    },
+    {
+      'id': 'sub_nyaa_live',
+      'name': 'Nyaa 真人影视',
+      'url': 'https://nyaa.si/?page=rss&c=4_0',
+    },
+    {
+      'id': 'sub_nyaa_music',
+      'name': 'Nyaa 音乐',
+      'url': 'https://nyaa.si/?page=rss&c=2_0',
+    },
+    {
+      'id': 'sub_nyaa_lit',
+      'name': 'Nyaa 文档',
+      'url': 'https://nyaa.si/?page=rss&c=3_0',
+    },
+    {
+      'id': 'sub_nyaa_software',
+      'name': 'Nyaa 软件',
+      'url': 'https://nyaa.si/?page=rss&c=6_0',
+    },
+    {
+      'id': 'sub_nyaa_land',
+      'name': 'Nyaa (国内镜像)',
+      'url': 'https://nyaa.land/?page=rss&c=1_0',
+    },
+    {
+      'id': 'sub_sukebei',
+      'name': 'Sukebei (18+)',
+      'url': 'https://sukebei.nyaa.si/?page=rss',
+    },
+    {'id': 'sub_eztv', 'name': 'EZTV 美剧', 'url': 'https://eztvx.to/ezrss.xml'},
+    {'id': 'sub_yts', 'name': 'YTS 电影', 'url': 'https://yts.pw/rss'},
+  ];
+
+  /// 内置源合并版本：每次新增内置源时递增，触发旧安装的一次性补齐。
+  static const int localRevision = 2;
+
   static bool isBuiltinUrl(String url) =>
       bundled.sources.any((s) => s['url'] == url) ||
       bundledExtras.any((s) => s['url'] == url);

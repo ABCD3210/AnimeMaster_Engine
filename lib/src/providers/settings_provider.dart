@@ -378,15 +378,14 @@ class SettingsProvider with ChangeNotifier {
     if (raw == null) {
       _rssSources = [
         for (final source in ResourceCatalog.bundledDefaults)
-          {
-            'id': rssSourceId({'url': source['url']!}),
-            'catalogId': source['id']!,
-            'name': source['name']!,
-            'url': source['url']!,
-            'type': 'search',
-            'enabled': 'true',
-          },
+          _builtinSourceEntry(source, 'search'),
+        for (final source in ResourceCatalog.bundledSubscriptions)
+          _builtinSourceEntry(source, 'subscription'),
       ];
+      await prefs.setInt(
+        'builtin_sources_revision',
+        ResourceCatalog.localRevision,
+      );
       return;
     }
     try {
@@ -412,10 +411,54 @@ class SettingsProvider with ChangeNotifier {
       _unreadableRss = raw;
     }
     if (_unreadableRss != null) return;
-    if (secure == null) {
+    final merged = await _mergeBuiltinSources(prefs);
+    if (merged) {
+      await _secureStorage.write(
+        key: 'rss_sources_v2',
+        value: jsonEncode(_rssSources),
+      );
+    } else if (secure == null) {
       await _secureStorage.write(key: 'rss_sources_v2', value: raw);
     }
     if (prefs.containsKey('rss_sources')) await prefs.remove('rss_sources');
+  }
+
+  Map<String, String> _builtinSourceEntry(
+    Map<String, String> source,
+    String type,
+  ) => {
+    'id': rssSourceId({'url': source['url']!}),
+    'catalogId': source['id']!,
+    'name': source['name']!,
+    'url': source['url']!,
+    'type': type,
+    'enabled': 'true',
+  };
+
+  /// 旧安装升级时，把前面与这次新增的内置源追加到现有列表末尾；
+  /// 已存在的条目、顺序和自定义状态保持不变。
+  Future<bool> _mergeBuiltinSources(SharedPreferences prefs) async {
+    final applied = prefs.getInt('builtin_sources_revision') ?? 0;
+    if (applied >= ResourceCatalog.localRevision) return false;
+    final urls = _rssSources.map((s) => s['url']).whereType<String>().toSet();
+    final next = List<Map<String, String>>.from(_rssSources);
+    for (final source in ResourceCatalog.bundledDefaults) {
+      if (urls.add(source['url']!)) {
+        next.add(_builtinSourceEntry(source, 'search'));
+      }
+    }
+    for (final source in ResourceCatalog.bundledSubscriptions) {
+      if (urls.add(source['url']!)) {
+        next.add(_builtinSourceEntry(source, 'subscription'));
+      }
+    }
+    await prefs.setInt(
+      'builtin_sources_revision',
+      ResourceCatalog.localRevision,
+    );
+    if (next.length == _rssSources.length) return false;
+    _rssSources = next;
+    return true;
   }
 
   Future<void> updateAccount(String acc, String token) async {
